@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Catalog\Model\Layer\Filter\Attribute">
+        <plugin name="magecube_multiselect_catalog_attribute" type="Magecube\LayeredNavigation\Plugin\AttributeFilterPlugin"/>
+    </type>
+    <type name="Magento\CatalogSearch\Model\Layer\Filter\Attribute">
+        <plugin name="magecube_multiselect_search_attribute" type="Magecube\LayeredNavigation\Plugin\AttributeFilterPlugin"/>
+    </type>
+    <type name="Magento\Catalog\Model\Layer\Filter\Item">
+        <plugin name="magecube_multiselect_filter_item" type="Magecube\LayeredNavigation\Plugin\FilterItemPlugin"/>
+    </type>
+    <type name="Magento\Swatches\Block\LayeredNavigation\RenderLayered">
+        <plugin name="magecube_multiselect_swatch_url" type="Magecube\LayeredNavigation\Plugin\SwatchUrlPlugin"/>
+        <plugin name="magecube_multiselect_swatch_template" type="Magecube\LayeredNavigation\Plugin\SwatchTemplatePlugin"/>
+    </type>
+</config>

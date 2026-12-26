@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Magecube_LayeredNavigation::css/navigation.css"/>
+    </head>
+    <body>
+        <referenceBlock name="catalog.leftnav">
+            <action method="setTemplate">
+                <argument name="template" xsi:type="string">Magecube_LayeredNavigation::layer/view.phtml</argument>
+            </action>
+            <arguments>
+                <argument name="navigation_view_model" xsi:type="object">Magecube\LayeredNavigation\ViewModel\Navigation</argument>
+            </arguments>
+        </referenceBlock>
+        <referenceBlock name="catalog.navigation.renderer">
+            <action method="setTemplate">
+                <argument name="template" xsi:type="string">Magecube_LayeredNavigation::layer/filter.phtml</argument>
+            </action>
+        </referenceBlock>
+        <referenceBlock name="catalog.navigation.state">
+            <action method="setTemplate">
+                <argument name="template" xsi:type="string">Magecube_LayeredNavigation::layer/state.phtml</argument>
+            </action>
+        </referenceBlock>
+        <referenceContainer name="content">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="magecube.layered.ajax"
+                   template="Magecube_LayeredNavigation::layer/ajax.phtml"
+                   after="category.products"/>
+        </referenceContainer>
+    </body>
+</page>

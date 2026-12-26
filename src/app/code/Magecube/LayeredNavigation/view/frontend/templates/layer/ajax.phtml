@@ -1,0 +1,11 @@
+<?php
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+?>
+<div id="magecube-layered-status" class="sr-only" aria-live="polite"></div>
+<script src="<?= $escaper->escapeUrl($block->getViewFileUrl('Magecube_LayeredNavigation::js/layered-navigation.js')) ?>" defer></script>

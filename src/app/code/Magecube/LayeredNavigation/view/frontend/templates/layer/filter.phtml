@@ -1,0 +1,94 @@
+<?php
+declare(strict_types=1);
+
+use Hyva\Theme\Model\LocaleFormatter;
+use Hyva\Theme\Model\ViewModelRegistry;
+use Magecube\LayeredNavigation\ViewModel\Navigation as NavigationViewModel;
+use Magento\Catalog\Helper\Data;
+use Magento\Framework\Escaper;
+use Magento\LayeredNavigation\Block\Navigation\FilterRenderer;
+
+/** @var FilterRenderer $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+/** @var LocaleFormatter $localeFormatter */
+/** @var array $filterItems */
+
+$catalogHelper = $this->helper(Data::class);
+$navigation = $viewModels->require(NavigationViewModel::class);
+$filter = $block->getData('price_filter');
+$showSearch = count($filterItems) > 8;
+?>
+<?php if ($filter && $navigation->isPriceFilter($filter)): ?>
+    <?php $bounds = $navigation->getPriceBounds($filter); ?>
+    <form class="magecube-price-filter grid gap-3" data-magecube-filter action="<?= $escaper->escapeUrl($block->getUrl('*/*/*', ['_current' => true, '_use_rewrite' => true])) ?>" method="get">
+        <div class="grid grid-cols-2 gap-2" x-data="{ from: <?= (int) $bounds['from'] ?>, to: <?= (int) $bounds['to'] ?> }">
+            <label class="text-sm">
+                <span class="sr-only"><?= $escaper->escapeHtml(__('Minimum price')) ?></span>
+                <input class="form-input w-full" type="number" name="price_from" min="<?= (int) $bounds['min'] ?>" max="<?= (int) $bounds['max'] ?>" x-model.number="from">
+            </label>
+            <label class="text-sm">
+                <span class="sr-only"><?= $escaper->escapeHtml(__('Maximum price')) ?></span>
+                <input class="form-input w-full" type="number" name="price_to" min="<?= (int) $bounds['min'] ?>" max="<?= (int) $bounds['max'] ?>" x-model.number="to">
+            </label>
+            <input type="hidden" name="price" :value="from + '-' + to">
+            <button class="btn btn-primary col-span-2" type="submit"><?= $escaper->escapeHtml(__('Apply price')) ?></button>
+        </div>
+    </form>
+<?php else: ?>
+    <div class="magecube-filter-options" x-data="{ query: '', expanded: false }">
+        <?php if ($showSearch): ?>
+            <label class="block mb-3">
+                <span class="sr-only"><?= $escaper->escapeHtml(__('Search %1', $block->getFilterTitle())) ?></span>
+                <input class="form-input w-full" type="search" x-model="query" placeholder="<?= $escaper->escapeHtmlAttr(__('Search')) ?>">
+            </label>
+        <?php endif; ?>
+        <ol role="list" class="items" aria-label="<?= $escaper->escapeHtmlAttr(__('%1 filter options', $block->getFilterTitle())) ?>">
+        <?php $index = 0; ?>
+        <?php foreach ($filterItems as $filterItem): ?>
+            <?php
+                $index++;
+                $label = strip_tags((string) $filterItem->getLabel());
+                $selected = $navigation->isSelected($filterItem);
+                $logoProvider = $block->getData('brand_logo_provider');
+                $logo = $logoProvider && method_exists($logoProvider, 'getLogoUrl')
+                    ? $logoProvider->getLogoUrl($filterItem)
+                    : null;
+            ?>
+            <li
+                class="magecube-filter-item"
+                x-show="(expanded || <?= $index ?> <= 8) && (!query || '<?= $escaper->escapeJs(strtolower($label)) ?>'.includes(query.toLowerCase()))"
+            >
+                <?php if ($filterItem->getCount() > 0 || $selected): ?>
+                    <a
+                        href="<?= $escaper->escapeUrl($filterItem->getUrl()) ?>"
+                        class="magecube-filter-link flex items-center justify-between gap-2 py-1.5 hover:text-black<?= $selected ? ' is-selected font-semibold text-primary' : '' ?>"
+                        rel="nofollow"
+                        data-magecube-filter
+                        aria-pressed="<?= $selected ? 'true' : 'false' ?>"
+                    >
+                        <span class="flex items-center gap-2 min-w-0">
+                            <span class="magecube-check<?= $selected ? ' is-on' : '' ?>" aria-hidden="true"></span>
+                            <?php if ($logo): ?>
+                                <img src="<?= $escaper->escapeUrl($logo) ?>" alt="" width="22" height="22" class="rounded-sm">
+                            <?php endif; ?>
+                            <span class="truncate"><?= /* @noEscape */ $filterItem->getLabel() ?></span>
+                        </span>
+                        <?php if ($catalogHelper->shouldDisplayProductCountOnLayer()): ?>
+                            <span class="count text-sm text-slate-500">(<?= /* @noEscape */ $localeFormatter->formatNumber((int) $filterItem->getCount()) ?>)</span>
+                        <?php endif; ?>
+                    </a>
+                <?php else: ?>
+                    <span class="flex justify-between py-1.5 text-slate-400">
+                        <span><?= /* @noEscape */ $filterItem->getLabel() ?></span>
+                        <span class="count">(<?= /* @noEscape */ $localeFormatter->formatNumber((int) $filterItem->getCount()) ?>)</span>
+                    </span>
+                <?php endif; ?>
+            </li>
+        <?php endforeach ?>
+        </ol>
+        <?php if (count($filterItems) > 8): ?>
+            <button type="button" class="mt-2 text-sm font-semibold text-primary" @click="expanded = !expanded" x-text="expanded ? '<?= $escaper->escapeJs(__('Show less')) ?>' : '<?= $escaper->escapeJs(__('Show more')) ?>'"></button>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>

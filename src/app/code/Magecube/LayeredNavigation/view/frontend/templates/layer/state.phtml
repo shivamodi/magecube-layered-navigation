@@ -1,0 +1,46 @@
+<?php
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\LucideIcons;
+use Magento\Framework\Escaper;
+use Magento\LayeredNavigation\Block\Navigation\State;
+
+/** @var State $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+
+$lucideIcons = $viewModels->require(LucideIcons::class);
+$filters = $block->getActiveFilters();
+if (empty($filters)) {
+    return;
+}
+?>
+<div class="magecube-active-filters mb-4">
+    <div class="flex items-center justify-between gap-3 mb-3">
+        <h3 class="text-sm font-semibold uppercase tracking-wide"><?= $escaper->escapeHtml(__('Active filters')) ?></h3>
+        <a href="<?= $escaper->escapeUrl($block->getClearUrl()) ?>" class="text-sm font-semibold text-primary" data-magecube-filter>
+            <?= $escaper->escapeHtml(__('Clear all')) ?>
+        </a>
+    </div>
+    <ul class="flex flex-wrap gap-2">
+        <?php foreach ($filters as $filter): ?>
+            <?php
+                $filterName = $filter->getName();
+                $filterLabel = $block->stripTags($filter->getLabel());
+            ?>
+            <li>
+                <a
+                    class="magecube-chip inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-3 py-1 text-sm"
+                    href="<?= $escaper->escapeUrl($filter->getRemoveUrl()) ?>"
+                    rel="nofollow"
+                    data-magecube-filter
+                >
+                    <span><?= $escaper->escapeHtml(__($filterName)) ?>: <?= $escaper->escapeHtml($filterLabel) ?></span>
+                    <?= $lucideIcons->xHtml('', 14, 14, ['aria-hidden' => 'true']); ?>
+                    <span class="sr-only"><?= $escaper->escapeHtml(__('Remove %1 filter: %2', $filterName, $filterLabel)) ?></span>
+                </a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</div>

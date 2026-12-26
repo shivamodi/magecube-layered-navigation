@@ -1,0 +1,29 @@
+{
+    "name": "magecube/module-layered-navigation",
+    "description": "Hyva layered navigation with multi-select, AJAX filters, and a price range control.",
+    "type": "magento2-module",
+    "license": [
+        "OSL-3.0",
+        "AFL-3.0"
+    ],
+    "version": "1.0.0",
+    "require": {
+        "php": ">=8.2",
+        "magento/framework": "*",
+        "magento/module-catalog": "*",
+        "magento/module-catalog-search": "*",
+        "magento/module-layered-navigation": "*",
+        "hyva-themes/magento2-theme-module": "*"
+    },
+    "suggest": {
+        "magecube/module-shop-by-brand": "Adds brand logos to layered navigation filters and Shop by Brand pages."
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Magecube\\LayeredNavigation\\": "src/app/code/Magecube/LayeredNavigation/"
+        }
+    }
+}
